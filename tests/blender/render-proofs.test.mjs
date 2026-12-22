@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const tool = fileURLToPath(new URL('../../skills/blender/scripts/render_proofs.py', import.meta.url));
+const haveBlender = spawnSync('blender', ['--version']).status === 0;
+
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'blender-proof-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const run = (...args) => spawnSync('blender', [
+    '--factory-startup', '-b', '--disable-autoexec', '-t', '2', '--python-exit-code', '1', ...args,
+  ], { cwd: dir, encoding: 'utf8', timeout: 60000 });
+  return { dir, run };
+}
+
+test('measures the evaluated mesh, handles near clipping and protects earlier proofs',
+  { skip: !haveBlender }, t => {
+    const { dir, run } = fixture(t);
+    const setup = run('--python-expr', [
+      'import bpy as b, os',
+      's=b.context.scene',
+      's.render.engine="CYCLES"',
+      's.cycles.use_denoising=False',
+      's.render.resolution_x=s.render.resolution_y=64',
+      's.camera.location=(0,0,5)',
+      's.camera.rotation_euler=(0,0,0)',
+      's.camera.data.type="ORTHO"',
+      's.camera.data.ortho_scale=4',
+      'o=b.data.objects["Cube"]',
+      'o.scale.x=.5',
+      'o.keyframe_insert("location",frame=1)',
+      'o.location.z=5',
+      'o.keyframe_insert("location",frame=2)',
+      'b.ops.wm.save_as_mainfile(filepath=os.path.abspath("test.blend"))',
+    ].join('\n'));
+    assert.equal(setup.status, 0, setup.stdout + setup.stderr);
+    const original = readFileSync(join(dir, 'test.blend'));
+    const render = () => run('test.blend', '-P', tool, '--', '--out', 'test-proof', '--frames',
+      '1', '2', '--track', 'Cube', '--samples', '1', '--percent', '50');
+    const result = render();
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const path = join(dir, 'test-proof', 'proofs.json');
+    const { frames } = JSON.parse(readFileSync(path, 'utf8'));
+    assert.equal(frames[0].width, 32);
+    assert.equal(frames[0].height, 32);
+    assert.deepEqual(frames[0].track.mesh_box, { left: .375, top: .25, width: .25, height: .5 });
+    assert.equal(frames[1].track.mesh_box, null);
+    const second = render();
+    assert.ok(second.status > 0);
+    assert.match(second.stdout + second.stderr, /File exists|already exists/i);
+    assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')).frames, frames);
+    assert.deepEqual(readFileSync(join(dir, 'test.blend')), original);
+  });
+
+test('pairs real proofs with one reversible change per frame', { skip: !haveBlender }, t => {
+  const { dir, run } = fixture(t);
+  const setup = run('--python-expr', [
+    'import bpy as b, os',
+    's=b.context.scene',
+    's.render.engine="CYCLES"',
+    's.cycles.use_denoising=False',
+    's.cycles.samples=1',
+    's.render.film_transparent=True',
+    's.render.image_settings.color_mode="RGBA"',
+    's.render.resolution_x=s.render.resolution_y=48',
+    's.camera.location=(0,0,5)',
+    's.camera.rotation_euler=(0,0,0)',
+    's.camera.data.type="ORTHO"',
+    's.camera.data.ortho_scale=6',
+    'o=b.data.objects["Cube"]',
+    'o.location.x=-1.25',
+    'm=o.modifiers.new("Extra cube", "ARRAY")',
+    'm.relative_offset_displace.x=1.25',
+    'b.ops.wm.save_as_mainfile(filepath=os.path.abspath("pair.blend"))',
+  ].join('\n'));
+  assert.equal(setup.status, 0, setup.stdout + setup.stderr);
+  const original = readFileSync(join(dir, 'pair.blend'));
+  for (const [id, flags, expected] of [
+    ['hide', ['--hide-object', 'Cube'], { object: 'Cube', property: 'hide_render', value: true }],
+    ['disable', ['--disable-modifier', 'Cube', 'Extra cube'],
+      { object: 'Cube', modifier: 'Extra cube', property: 'show_render', value: false }],
+  ]) {
+    const result = run('pair.blend', '-P', tool, '--python-expr',
+      'import bpy as b; o=b.data.objects["Cube"]; assert not o.hide_render and o.modifiers[0].show_render',
+      '--', '--out', id, '--frames', '1', '2', ...flags);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const { frames, diagnostic } = JSON.parse(readFileSync(join(dir, id, 'proofs.json'), 'utf8'));
+    assert.deepEqual(diagnostic, expected);
+    assert.deepEqual(frames.map(f => f.frame), [1, 2]);
+    for (const frame of frames) {
+      assert.equal(frame.file, `frame_000${frame.frame}.png`);
+      assert.deepEqual(frame.diagnostic, {
+        file: `frame_000${frame.frame}_diagnostic.png`, width: frame.width, height: frame.height,
+      });
+    }
+  }
+  // Count opaque pixels. Both controls must contain two cubes, even after the first override.
+  const pixels = run('--python-expr', [
+    'import bpy as b, os',
+    'def area(path):',
+    '    return sum(b.data.images.load(os.path.abspath(path)).pixels[3::4])',
+    'for f in ("0001", "0002"):',
+    '    for mode in ("hide","disable"):',
+    '        path=f"{mode}/frame_{f}"',
+    '        a=area(path+".png")',
+    '        d=area(path+"_diagnostic.png")',
+    '        assert 450 < a < 580, a',
+    '        assert (d == 0 if mode == "hide" else 210 < d < 300), d',
+  ].join('\n'));
+  assert.equal(pixels.status, 0, pixels.stdout + pixels.stderr);
+  assert.deepEqual(readFileSync(join(dir, 'pair.blend')), original);
+});
+
+test('rejects missing, ineffective and combined diagnostics', { skip: !haveBlender }, t => {
+  const { dir, run } = fixture(t);
+  const hide = ['--hide-object', 'Cube'];
+  const disable = ['--disable-modifier', 'Cube', 'Repeat'];
+  for (const [id, setup, flags, error] of [
+    ['object', '', ['--hide-object', 'Missing'], /No object named/],
+    ['modifier', '', disable, /No modifier named/],
+    ['hidden', 'o.hide_render=True', hide, /already hidden/],
+    ['collection', 'o.users_collection[0].hide_render=True', hide, /already hidden/],
+    ['off', 'o.modifiers.new("Repeat","ARRAY").show_render=False', disable, /already disabled/],
+    ['keyed', 'o.keyframe_insert("hide_render",frame=1)', hide, /Animation overrides/],
+    ['both', '', [...hide, ...disable], /not allowed with argument/],
+  ]) {
+    const result = run('--python-expr', [
+      'import bpy as b, os',
+      's=b.context.scene',
+      's.render.engine="CYCLES"',
+      's.cycles.use_denoising=False',
+      's.cycles.samples=1',
+      's.render.resolution_x=s.render.resolution_y=16',
+      'o=b.data.objects["Cube"]',
+      setup,
+      'b.ops.wm.save_as_mainfile(filepath=os.path.abspath("validation.blend"))',
+    ].join('\n'), '-P', tool, '--', '--out', id, '--frames', '1', ...flags);
+    assert.ok(result.status > 0, id);
+    assert.match(result.stdout + result.stderr, error);
+    assert.equal(existsSync(join(dir, id, 'proofs.json')), false);
+  }
+});

@@ -1,0 +1,15 @@
+{
+  "name": "blender-skill",
+  "description": "Blender art direction, scene building and render review for Claude Code.",
+  "owner": { "name": "Ethan Rogers" },
+  "plugins": [
+    {
+      "name": "blender",
+      "description": "Direct, build and review Blender stills and animation from a brief, reference, or existing scene.",
+      "source": "./",
+      "strict": false,
+      "category": "media",
+      "skills": ["./skills/blender"]
+    }
+  ]
+}
