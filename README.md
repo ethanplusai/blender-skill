@@ -8,6 +8,8 @@ Give Codex or Claude Code a shot to make. The skill helps the agent plan the ima
 
 ## Install
 
+The default install uses `main`. To try an unmerged branch, use the preview command in the [open pull request](https://github.com/ethanplusai/blender-skill/pulls).
+
 ```sh
 npx skills add ethanplusai/blender-skill
 ```
