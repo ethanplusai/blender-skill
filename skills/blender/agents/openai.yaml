@@ -1,4 +1,4 @@
 interface:
   display_name: "Blender"
   short_description: "Direct photoreal Blender stills, scenes and films"
-  default_prompt: "Use $blender to develop my idea with visual references, build it in Blender and refine the render until the scene feels photographed."
+  default_prompt: "Use $blender to choose a build approach for my shot, make a proof in Blender and refine what looks synthetic."

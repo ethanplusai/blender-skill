@@ -1,6 +1,6 @@
 # Make and inspect the targets
 
-Use the user's art, photos and constraints first. For new imagery, generate the most revealing frame in the actual delivery aspect. Inspect it before deciding which other images are worth generating. A still may need one view plus a material close-up. A film needs consistent views of the story beats that change what is visible. A long move benefits from a second angle that reveals the far side of a prop.
+Use the user's art, photos and constraints first. For a code-only build, skip the image routes and use [procedural proofs](procedural.md). For new imagery, generate the most revealing frame in the actual delivery aspect. Inspect it before deciding which other images are worth generating. A still may need one view plus a material close-up. A film needs consistent views of the story beats that change what is visible. A long move benefits from a second angle that reveals the far side of a prop.
 
 ## Choose an image route
 
@@ -56,6 +56,8 @@ For a still, request just its single frame. For a shot, use the moments most lik
 For a [controlled test](build.md), add either `--hide-object NAME` or `--disable-modifier OBJECT MODIFIER`. The original PNG remains in each frame's `file`. Compare it with that frame's `diagnostic.file` in the same folder. The top-level `diagnostic` records the override. A missing target, a hidden object, a disabled modifier or animation that undoes the change can invalidate the run. Check for a completed manifest before interpreting the pictures. A successful override can still yield identical images.
 
 ## Correct the framing before polishing
+
+The projection in `--track` assumes perspective or orthographic cameras. For a panoramic or fisheye shot, omit that flag, inspect rendered frames through the actual lens and [measure clearance in world space](procedural.md#measure-a-close-pass).
 
 With a mesh as the track, read `track.mesh_box` for the projected left, top, width and height in frame fractions. These are the evaluated vertices of that object alone, before cropping or occlusion. Children and separate instances are excluded. Empty meshes and meshes crossing the near plane return null. Use a visible part whose edges you can identify in the reference.
 
