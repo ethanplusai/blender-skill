@@ -6,7 +6,7 @@ Use this approach when the viewer will move through a space, expose hidden surfa
 
 Pick the moment most likely to betray the illusion. For a lens pushing between reeds, the near blade has to sweep across the frame, bend away from the lens, then spring back while the root stays planted. A distant landmark should remain steady enough to read the camera's travel.
 
-Block a short stretch at real scale. Include the ground, one fully shaped obstacle, a middle plane and a distant landmark. Light it from the intended direction. Render through the actual lens at reduced resolution, including the approach, the closest pass and its aftermath. Inspect a second view across the path. If the blade vanishes before the bend, change the staging or show its moving shadow. Adding surface detail cannot rescue an invisible action.
+Block a short stretch at real scale. Include the ground, one fully shaped obstacle, a middle plane and a distant landmark. Light it from the intended direction. Render through the actual lens at reduced resolution, including the approach, the closest pass and its aftermath. Inspect a second view across the path. If the blade vanishes before the bend, change the staging or show its moving shadow. Review the interaction and its identifying detail separately. A wide view can show the bend while losing the bead of water that gives the blade scale. A tight crop can show the bead while making flex look like sideways travel. If one view cannot carry both, let the approach establish the surface, then keep enough of the anchored silhouette visible to read the release.
 
 ## Make the performance reusable
 
