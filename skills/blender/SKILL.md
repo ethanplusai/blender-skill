@@ -1,6 +1,6 @@
 ---
 name: blender
-description: "Direct and build photoreal Blender stills, products, environments, characters, cinematic shots and short films. Use for Blender art direction, storyboards, generating reference images for a 3D build, matching a photograph, fixing synthetic lighting or materials, animation, sound and render breakdowns. A brief or concept request can stop at visual development."
+description: "Direct and build photoreal Blender stills, products, environments, characters, cinematic shots and short films. Covers procedural 3D from code, first-person camera moves and physical interactions. Use for Blender art direction, storyboards, generating reference images for a 3D build, matching a photograph, fixing synthetic lighting or materials, animation, sound and render breakdowns. A brief or concept request can stop at visual development."
 ---
 
 # Blender
@@ -9,9 +9,11 @@ Start with the viewer. What should they notice, feel or understand? Follow the u
 
 ## Start from what you have
 
-**A brief or an open idea.** Pick the moment and the visible evidence that tells the story. A still may be enough. Inspect supplied art first. When the look is open, generate a photographic target before investing in detail. Use native image generation in Codex, or the [bundled image CLI and comparison tools](references/frames.md) in other agents. Show options if the user wants to direct. Otherwise choose and proceed. For a film, carry identity and lighting across the [key changes in the shot](references/direction.md).
+**A procedural build or a close camera move.** For scenes built from code, or when physical contact or changing occlusion drives the shot, use the [procedural workflow](references/procedural.md). For motion, prove the hardest few seconds in 3D before dressing the whole set. Use the same timed action for camera, contact, light and sound. For code-only work, use Blender proofs as visual targets and respect the requested limits on assets and generation.
 
-**An approved design.** Make a first take in Blender. Give the artist the brief, targets, delivery constraints and room to solve the shot. Match perspective, scale and the defining feature. Build what changes silhouette, occlusion, contact or reflections. Include the intended light and the full action early enough to judge them together. Use [asset separation and projection](references/rebuild.md) where permitted. Respect fully modeled requests. Never present a generated reference as a render.
+**An open look or a concept request.** Pick the moment and the visible evidence that tells the story. A still may be enough. Inspect supplied art first. When the open question is the look and image generation fits the brief, generate a photographic target before investing in detail. Use native image generation in Codex, or the [bundled image CLI and comparison tools](references/frames.md) in other agents. Show options if the user wants to direct. Stop at concepts when requested. Otherwise choose and proceed. For a film, carry identity and lighting across the [key changes in the shot](references/direction.md).
+
+**An approved design.** Make a first take in Blender. Give the artist the brief, targets, delivery constraints and room to solve the shot. Match perspective, scale and the defining feature. Build what changes silhouette, occlusion, contact or reflections. Include the intended light and the full action early enough to judge them together. Use [asset separation and projection](references/rebuild.md) only when allowed and the image holds through the entire shot. Respect fully modeled requests. Never present a generated reference as a render.
 
 **An existing take.** Go straight to the pictures. Leave the working scene intact. If the user requested a specific change, make that change and check what it affects. For open-ended polish, decide whether to intervene first.
 
@@ -29,4 +31,4 @@ Go deeper only where the evidence points. For lost detail, compare the [subject 
 
 Compare the original and revision at the same size, angle and moments against the target. For a close call, use a [blind comparison](references/frames.md). Judge the subject and the whole shot before revealing the labels. If those judgments differ, follow the user's priority. Check both the intended improvement and the strongest part of the original. Inspect neighboring frames and the end of the action. Keep the revision when the gain is visible and the protected qualities survive. On a tie, regression or inconclusive result, keep the proven take. Reopen the decision if a required change is still missing. Report unresolved issues.
 
-Verify the requested files. Reopen the scene with its assets, inspect exported stills and play films with sound at normal speed. See [finishing and delivery](references/finish.md) for export, audio and optional breakdowns. Identify generated art, external finishing, checks performed and any unverified work. Use the [evaluation procedure](references/trial.md) for controlled comparisons.
+Verify the requested files. Reopen the scene with its assets, inspect exported stills and play films with sound at normal speed. See [finishing and delivery](references/finish.md) for export, audio and optional breakdowns. Identify generated art, reused work, external finishing, checks performed and any unverified work. Use the [evaluation procedure](references/trial.md) for controlled comparisons.

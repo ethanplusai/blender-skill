@@ -8,6 +8,8 @@ Compare the result side by side with the reference. Match the intended emphasis 
 
 ## Films and animation
 
+For a procedural sequence, keep the [performance, frame cache and sound cues](procedural.md) together so a new grade or mix can reuse the approved render.
+
 1. Test the hardest and quietest frames, then render a short consecutive segment before spending the full render budget. Check actual render time, samples, memory and available disk. Use a resumable sequence when practical. Confirm the frame range and rate, including any handles needed for the edit.
 2. Match screen direction, light and exposure across cuts. Play the sequence at speed. Watch for missed steps, clipped motion, drifting detail and accidental holds. Check the camera motion and surface motion separately. Inspect foreground crossings and the few frames around an impact.
 3. For sound, establish the space, then add physical cues timed to the action. A large distant event can arrive after its light. A small mechanism needs local contact and a decay that fits its enclosure. Carry selected sounds across cuts. Make room for silence or a change of perspective before adding music. Keep the user's existing mix when the brief locks it.
@@ -28,4 +30,4 @@ Add `--loop` to the movie check. It compares the first and last frames and audio
 
 ## Only for a requested breakdown
 
-Match the camera and pose of the finished frame to a genuine viewport capture or rendered pass. Reveal the decisions that changed the image, such as the bare silhouette, bevels, surface response, local light, volume and grade. Let each change read at speed. Show the effect and its cause in the same area of the frame. Distinguish a staged edit from a live recording. Credit projection art and external compositing in the handoff. Follow the user's direction on timing, music and titles.
+Match the camera and pose of the finished frame to a genuine viewport capture or rendered pass. Reveal the decisions that changed the image, such as the bare silhouette, bevels, surface response, local light, volume and grade. Let each change read at speed. Show the effect and its cause in the same area of the frame. For a moving reveal, render matching clay, selection and light passes from the same evaluated camera, including its lens model and shutter. An off-axis cutaway can show the hidden mechanism, the lens path or a deformation in slow motion. Resume the original action on the next source frame and carry the ambience through the cut. Distinguish a staged edit from a live recording. Credit projection art and external compositing in the handoff. Follow the user's direction on timing, music and titles.

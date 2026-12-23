@@ -145,3 +145,65 @@ test('rejects missing, ineffective and combined diagnostics', { skip: !haveBlend
     assert.equal(existsSync(join(dir, id, 'proofs.json')), false);
   }
 });
+
+const contact = fileURLToPath(new URL('../../skills/blender/scripts/sample_contact.py', import.meta.url));
+
+test('measures subframe contact on a scaled shape key and timestamps it from the shot start',
+  { skip: !haveBlender }, t => {
+    const { dir, run } = fixture(t);
+    const setup = run('--python-expr', [
+      'import bpy as b, os',
+      's=b.context.scene',
+      's.render.fps=24',
+      's.render.fps_base=1.001',
+      's.frame_start=11',
+      's.camera.data.type="PANO"',
+      's.camera.location=(0,0,1.6)',
+      'p=b.data.objects.new("Tip",None)',
+      's.collection.objects.link(p)',
+      'p.parent=s.camera',
+      'p.location=(0,0,-.6)',
+      's.camera.rotation_euler=(0,0,0)',
+      's.camera.scale=(1,1,1)',
+      'b.ops.mesh.primitive_plane_add()',
+      'o=b.context.object',
+      'o.scale=(4,2,.5)',
+      'o.shape_key_add(name="Basis")',
+      'k=o.shape_key_add(name="Flex")',
+      'for v in k.data: v.co.z=4',
+      'for i,value in [(13,0),(14,1),(15,0)]:',
+      '    k.value=value',
+      '    k.keyframe_insert("value",frame=i)',
+      's.frame_set(12, subframe=.25)',
+      'b.ops.wm.save_as_mainfile(filepath=os.path.abspath("brush.blend"))',
+    ].join('\n'));
+    assert.equal(setup.status, 0, setup.stdout + setup.stderr);
+    const saved = readFileSync(join(dir, 'brush.blend'));
+    const measure = (out, ...flags) => run('brush.blend', '-P', contact, '--python-expr',
+      'import bpy; s=bpy.context.scene; assert s.frame_current==12 and s.frame_subframe==.25',
+      '--', '--out', out, '--surface', 'Plane', '--start', '13', '--end', '15', ...flags);
+    const read = name => JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    const fromCamera = measure('camera.json', '--substeps', '1');
+    assert.equal(fromCamera.status, 0, fromCamera.stdout + fromCamera.stderr);
+    assert.equal(read('camera.json').closest.probe, 'Camera');
+    assert.ok(Math.abs(read('camera.json').closest.distance - .4) < 1e-5);
+    const fromTip = measure('tip.json', '--probe', 'Tip', '--radius', '.05', '--substeps', '4');
+    assert.equal(fromTip.status, 0, fromTip.stdout + fromTip.stderr);
+    const { samples, windows } = read('tip.json');
+    assert.equal(samples.length, 9);
+    assert.deepEqual(windows, [
+      { probe: 'Tip', first: 13.5, last: 13.5 },
+      { probe: 'Tip', first: 14.5, last: 14.5 },
+    ]);
+    assert.equal(samples[2].audio_sample, 5005);
+    assert.ok(Math.abs(samples[2].gap + .05) < 1e-5);
+    assert.ok(Math.abs(samples[2].nearest[2] - 1) < 1e-5);
+    assert.ok(samples.every(r => !Number.isInteger(r.frame) || r.gap > .9));
+    assert.ok(measure('tip.json').status > 0);
+    assert.deepEqual(read('tip.json').samples, samples);
+    for (const flags of [['--probe', 'Missing'], ['--radius', 'nan'], ['--substeps', '0']]) {
+      assert.ok(measure('bad.json', ...flags).status > 0);
+      assert.equal(existsSync(join(dir, 'bad.json')), false);
+    }
+    assert.deepEqual(readFileSync(join(dir, 'brush.blend')), saved);
+  });

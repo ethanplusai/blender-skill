@@ -16,6 +16,12 @@ Use isolated workspaces with the same user prompt, Blender build, hardware, budg
 
 > Direct a twelve-second, three-shot Blender film. A railway signal changes underwater. A train passes the observation window. After it leaves, the observer discovers a hairline crack in the glass. Preserve screen direction and make the discovery legible without titles. Deliver a 960 by 540 film at 24 fps with sound and editable scenes.
 
+## A close pass built from code
+
+> Move a low camera through a rack of hanging fabric swatches. One piece of wet canvas brushes the housing, swings back to reveal a sunlit doorway and settles. Make the weave, seams, movement and sound with code. Deliver a three-second Blender proof at 24 fps with an editable scene.
+
+Judge whether the camera's travel explains the occlusion, the attachment stays fixed and the material releases without sliding or clipping. Inspect the side view and the full-speed sound cue. Rerender one selected frame in a fresh process and check the position of the weave and the doorway. Record whether the agent relied on external assets. Compare the visible outcome independently of whether it chose a particular helper.
+
 ## Run one question per round
 
 - **Direction and execution.** Give each agent the same image provider, number of image calls, render time and revision budget. Let it design and generate its own reference frames. This tests the complete workflow.
