@@ -48,6 +48,8 @@ Hide the assignments and shuffle the candidates for independent review. Include 
 
 Remove model names from review copies and shuffle their order. First compare a [matched subject crop](frames.md) at equal size. Ask what the main object is, what it is made of and what it does. Record that judgment before showing the full frame. Then check the focal hierarchy at delivery size. Report subject and full-frame preferences separately if they differ. A strong background or editable scene cannot compensate for a missing action. Watch films once muted and once with sound. Reopen each scene, compare the approved angle to its reference and inspect a second view. Include unfinished entries and label missing evidence.
 
+For films driven by a physical event, record two judgments before discussing a winner. First describe the cause and response from one muted viewing at speed, with a timestamp for any part that gets lost. Then check the mechanics from the side or from evaluated geometry, including the interval between frames. Record the method, scale and limitations. Mark missing evidence as unverified. Keep visual preference separate from measured contact. When the winners differ, test the clearer camera on the stronger motion as a follow-up, outside the scored comparison.
+
 For a full creative trial, have at least two reviewers score each dimension from 0 to 4. For a narrower test, identify the relevant dimensions in advance and leave locked properties unscored. Use 0 for missing or broken, 2 for a readable idea with a visible failure and 4 for convincing execution throughout. Require an observation, crop or timestamp for each mark.
 
 | Dimension | Evidence |

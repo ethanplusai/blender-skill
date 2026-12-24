@@ -23,9 +23,39 @@ def nearest_surface(obj, position):
         point, _, _, distance = tree.find_nearest(position)
         if point is None or not math.isfinite(distance):
             raise ValueError(f"No usable surface on {obj.name!r}")
-        return list(point), distance
+        return point, distance
     finally:
         obj.to_mesh_clear()
+
+
+def camera_projection(scene, graph, center, nearest):
+    if not scene.camera or scene.camera.type != "CAMERA":
+        raise ValueError(f"--project requires an active camera at frame {scene.frame_current}")
+    camera = scene.camera.evaluated_get(graph)
+    if camera.data.type not in {"PERSP", "ORTHO"}:
+        raise ValueError("--project requires a perspective or orthographic camera")
+    render = scene.render
+    if render.use_border or render.use_multiview:
+        raise ValueError("--project requires a single view with no render border")
+    projection = camera.calc_matrix_camera(
+        graph, x=render.resolution_x, y=render.resolution_y,
+        scale_x=render.pixel_aspect_x, scale_y=render.pixel_aspect_y)
+    origin = camera.matrix_world.translation
+    view = camera.matrix_world.to_3x3().normalized().inverted()
+
+    def project(point):
+        # Subtract first so the camera's own origin stays exactly at zero depth.
+        local = view @ (point - origin)
+        depth = 0.0 - local.z
+        if depth <= 0:
+            return dict(x=None, y=None, depth=depth, inside_frame=False)
+        clip = projection @ local.to_4d()
+        x, y = (clip.x / clip.w + 1) / 2, (clip.y / clip.w + 1) / 2
+        inside = (camera.data.clip_start <= depth <= camera.data.clip_end and
+                  0 <= x <= 1 and 0 <= y <= 1)
+        return dict(x=x, y=y, depth=depth, inside_frame=inside)
+
+    return dict(camera=camera.name, center=project(center), nearest=project(nearest))
 
 
 def sample(scene, args, tick):
@@ -47,9 +77,12 @@ def sample(scene, args, tick):
     center = probe.evaluated_get(graph).matrix_world.translation.copy()
     point, distance = nearest_surface(surface.evaluated_get(graph), center)
     seconds = (frame - scene.frame_start + subframe) * scene.render.fps_base / scene.render.fps
-    return dict(frame=frame + subframe, seconds=seconds, audio_sample=round(seconds * args.sample_rate),
-                probe=probe.name, center=list(center), nearest=point, distance=distance,
-                gap=distance - args.radius)
+    row = dict(frame=frame + subframe, seconds=seconds, audio_sample=round(seconds * args.sample_rate),
+               probe=probe.name, center=list(center), nearest=list(point), distance=distance,
+               gap=distance - args.radius)
+    if args.project:
+        row["projection"] = camera_projection(scene, graph, center, point)
+    return row
 
 
 def measure(scene, args):
@@ -80,6 +113,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--surface", required=True, help="evaluated mesh in the active view layer")
     parser.add_argument("--probe", help="object origin to track (defaults to the active camera)")
+    parser.add_argument("--project", action="store_true",
+                        help="project center and nearest into the full camera gate (perspective or "
+                             "orthographic). Normalized x/y start at the lower left and are null "
+                             "at or behind the camera plane. inside_frame includes clipping, "
+                             "without testing visibility or occlusion.")
     parser.add_argument("--radius", type=float, default=0., help="sphere radius in Blender units")
     parser.add_argument("--start", type=int, required=True, help="first absolute frame")
     parser.add_argument("--end", type=int, required=True, help="last absolute frame, inclusive")

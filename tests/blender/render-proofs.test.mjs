@@ -207,3 +207,91 @@ test('measures subframe contact on a scaled shape key and timestamps it from the
     }
     assert.deepEqual(readFileSync(join(dir, 'brush.blend')), saved);
   });
+
+test('keeps contact independent from framing through camera motion and a cut',
+  { skip: !haveBlender }, t => {
+    const { dir, run } = fixture(t);
+    const setup = run('--python-expr', [
+      'import bpy as b, os',
+      's=b.context.scene',
+      's.render.resolution_x=128',
+      's.render.resolution_y=64',
+      'p=b.data.objects.new("Tip",None)',
+      's.collection.objects.link(p)',
+      'p.location=(0,.5,1.25)',
+      'c=s.camera',
+      'c.rotation_euler=(0,0,0)',
+      'c.data.lens=c.data.sensor_width=36',
+      'for frame,x in [(1,3),(2,0)]:',
+      '    c.location=(x,0,5)',
+      '    c.keyframe_insert("location",frame=frame)',
+      's.timeline_markers.new("Move",frame=1).camera=c',
+      'b.ops.object.camera_add(location=(0,0,5))',
+      'o=b.context.object',
+      'o.name="Insert"',
+      'o.data.type="ORTHO"',
+      'o.data.ortho_scale=8',
+      'for frame,near,far in [(3,3.875,10),(4,.1,3.875)]:',
+      '    o.data.clip_start=near',
+      '    o.data.clip_end=far',
+      '    o.data.keyframe_insert("clip_start",frame=frame)',
+      '    o.data.keyframe_insert("clip_end",frame=frame)',
+      's.timeline_markers.new("Cut",frame=3).camera=o',
+      'b.ops.wm.save_as_mainfile(filepath=os.path.abspath("shot.blend"))',
+    ].join('\n'));
+    assert.equal(setup.status, 0, setup.stdout + setup.stderr);
+    const measure = (out, ...flags) => {
+      const result = run('shot.blend', '-P', contact, '--', '--out', out, '--surface', 'Cube',
+        '--probe', 'Tip', '--radius', '.25', '--start', '1', '--end', '4', '--substeps', '2', ...flags);
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      return JSON.parse(readFileSync(join(dir, out), 'utf8'));
+    };
+    const original = measure('plain.json');
+    const report = measure('project.json', '--project');
+    assert.deepEqual(report.windows, [{ probe: 'Tip', first: 1, last: 4 }]);
+    assert.deepEqual(report.closest, report.samples[0]);
+    const [miss, moving, hit, , near, , far] = report.samples.map(row => row.projection);
+    assert.equal(miss.camera, 'Camera');
+    assert.deepEqual(miss.nearest, { x: -.25, y: .75, depth: 4, inside_frame: false });
+    assert.equal(moving.nearest.x, .125);
+    assert.deepEqual(hit.nearest, { x: .5, y: .75, depth: 4, inside_frame: true });
+    assert.equal(near.camera, 'Insert');
+    assert.deepEqual(near.nearest, { x: .5, y: .625, depth: 4, inside_frame: true });
+    assert.deepEqual(near.center, { x: .5, y: .625, depth: 3.75, inside_frame: false });
+    assert.equal(far.center.inside_frame, true);
+    assert.equal(far.nearest.inside_frame, false);
+    const plain = JSON.stringify(report, (key, value) => key === 'projection' ? undefined : value);
+    assert.deepEqual(JSON.parse(plain), original);
+  });
+
+test('handles the camera origin and points behind it and rejects unsupported shot projections',
+  { skip: !haveBlender }, t => {
+    const { dir, run } = fixture(t);
+    const setup = run('--python-expr', [
+      'import bpy as b, os',
+      's=b.context.scene',
+      's.camera.location=(0,0,-2)',
+      's.camera.rotation_euler=(0,0,0)',
+      'b.ops.wm.save_as_mainfile(filepath=os.path.abspath("reverse.blend"))',
+    ].join('\n'));
+    assert.equal(setup.status, 0, setup.stdout + setup.stderr);
+    const measure = (out, change, ...flags) => run('reverse.blend', '--python-expr',
+      'import bpy; s=bpy.context.scene; ' + change, '-P', contact, '--', '--out', out,
+      '--surface', 'Cube', '--start', '1', '--end', '1', '--project', ...flags);
+    const result = measure('camera.json', '');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const { projection } = JSON.parse(readFileSync(join(dir, 'camera.json'), 'utf8')).closest;
+    assert.deepEqual(projection.center, { x: null, y: null, depth: 0, inside_frame: false });
+    assert.deepEqual(projection.nearest, { x: null, y: null, depth: -1, inside_frame: false });
+    for (const [change, error] of [
+      ['s.camera=None', /active camera/],
+      ['s.camera.data.type="PANO"', /perspective or orthographic/],
+      ['s.render.use_border=True', /render border/],
+      ['s.render.use_multiview=True', /single view/],
+    ]) {
+      const bad = measure('bad.json', change, '--probe', 'Light');
+      assert.ok(bad.status > 0, change);
+      assert.match(bad.stdout + bad.stderr, error);
+      assert.equal(existsSync(join(dir, 'bad.json')), false);
+    }
+  });

@@ -8,6 +8,17 @@ Pick the moment most likely to betray the illusion. For a lens pushing between r
 
 Block a short stretch at real scale. Include the ground, one fully shaped obstacle, a middle plane and a distant landmark. Light it from the intended direction. Render through the actual lens at reduced resolution, including the approach, the closest pass and its aftermath. Inspect a second view across the path. If the blade vanishes before the bend, change the staging or show its moving shadow. Review the interaction and its identifying detail separately. A wide view can show the bend while losing the bead of water that gives the blade scale. A tight crop can show the bead while making flex look like sideways travel. If one view cannot carry both, let the approach establish the surface, then keep enough of the anchored silhouette visible to read the release.
 
+## Separate the action from the camera
+
+Spend the next proof on the uncertainty that matters. For a short interaction, use the same few moments in two views.
+
+- **What reaches the viewer?** Start with the intended lens, lighting, shutter and grade. Watch the approach through the recovery once at playback speed with sound off, at the size people will see it. Name the moving part, the moment it acts and the visible response. A beautiful freeze frame can hide an unreadable release. If you have only stills, inspect adjacent poses and leave playback unverified.
+- **What happens in space?** Hold a side view still and inspect the evaluated surfaces around the event. Check attachment, the first touch, load, separation and where the energy goes. Sample fractional frames around fast changes. For soft bodies distinguish flattening against the surface from passing through it. A rigid proxy can be wrong once the shape changes.
+
+If the motion checks out but the action disappears, hold the animation fixed. Try one change to the sight line, focus, background contrast or shutter. Keep a visible landmark so tracking the moving part cannot erase its travel. If the action reads but contact fails, preserve the lens and framing. Correct the local pose, deformation or timing, then update dependent cues. When both fail, settle the motion in a simple side view before refining the shot. If both work, keep the take.
+
+For example, a felt hammer can meet a string precisely while its rebound vanishes against the shadows of neighboring strings. Slide the camera until a strip of light opens between felt and wire on release. Compare the same frames and the moving shot. The new angle earns its place if the rebound reads and the felt still looks tactile. Check sound last so a perfectly timed knock cannot supply a missing visual cue.
+
 ## Make the performance reusable
 
 - Sample a continuous path against the built ground. Separate support motion (feet, suspension, a dolly) from where the operator looks. Give the gaze a reason to turn, the focus time to catch up and the body time to settle. Preserve the sign continuity of neighboring quaternions when interpolating rotations.
@@ -26,6 +37,8 @@ blender -b --factory-startup --disable-autoexec shot.blend --python-exit-code 1 
 ```
 
 The report gives the nearest sampled approach, windows within the radius, and world positions with frame, seconds and audio sample times relative to the scene start. Use a new output path per test. Inspect frames bracketing the first contact and increase subdivisions around fast events. A negative gap means the sphere reaches past the nearest surface. Unsigned distance cannot tell which side the probe is on or guarantee continuous collision detection. Use a side view to catch crossings. The check uses evaluated viewport mesh faces. Realize a local copy of instances or use a representative patch. Verify render-only displacement and motion blur in the picture.
+
+Add `--project` to locate the sampled center and nearest point in the active camera. Each sample's `projection` gives normalized `x` and `y` from the lower left, signed `depth` in Blender units and `inside_frame` for the full camera frame including clipping. Coordinates are null at or behind the camera. With a camera probe inspect `nearest`, since the probe itself is at the lens origin. This option requires a perspective or orthographic camera and no render border. A point inside the frame can still be hidden, blurred or lost against the background. Confirm the event in the render.
 
 ## Spend detail along the path
 
