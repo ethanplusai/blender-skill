@@ -50,6 +50,8 @@ The agent can start from an idea, an approved image or an existing render. For r
 
 The [procedural workflow](skills/blender/references/procedural.md) starts with a short 3D test of the hardest interaction. The camera path determines which surfaces need detail. A shared timeline keeps the animation, focus and sound together. A [Blender script](skills/blender/scripts/sample_contact.py) measures how close an animated point or sphere comes to a deforming mesh between frames.
 
+A piano hammer can touch the string exactly and still disappear in the shadows. The skill [reviews the strike twice](skills/blender/references/procedural.md#separate-the-action-from-the-camera), once through the audience’s eyes and once from the side. The agent can then change the camera while preserving a convincing performance, or repair the contact without losing a strong shot.
+
 This workflow draws on Daniel Zambrini’s [Squirrel View](https://github.com/Zambrini/squirrel-view-opus-5-6). Its source is a useful worked example. The skill runs independently.
 
 ## Image tools and permissions
